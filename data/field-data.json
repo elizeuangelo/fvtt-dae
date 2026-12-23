@@ -25,7 +25,8 @@
     "flags.dnd5e.tavernBrawlerFeat",
     "flags.dnd5e.weaponCriticalThreshold",
     "flags.dae.ignoreMediumArmorStealthDisadvantage",
-    "flags.dae.mediumArmorDexCapBonus"
+    "flags.dae.mediumArmorDexCapBonus",
+    "flags.dae.sizeAdjustment"
   ],
   "MidiQOL": [
     "flags.midi-qol.absorption.acid",

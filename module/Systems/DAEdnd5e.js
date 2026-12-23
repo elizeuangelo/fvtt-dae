@@ -5,6 +5,7 @@ import { DAESystem, ValidSpec, wildcardEffects } from "./DAESystem.js";
 import { applyConditionImmunitySuppression } from "./condition-immunity-suppression.js";
 import { hasArmorStealthDisadvantage, restoreSourceStealthDisadvantage, withMediumArmorDexCapBonus } from "./medium-armor-master.js";
 import { addLevelRollData } from "./level-roll-data.js";
+import { addSizeRollData, applySizeAdjustment, restoreSizeAdjustment } from "./size-roll-data.js";
 var d20Roll;
 var dice;
 // @ts-expect-error
@@ -363,6 +364,8 @@ export class DAESystemDND5E extends CONFIG.DAE.systemClass {
         baseValues["system.attributes.encumbrance.multipliers.maximum"] = [new StringField(), -1];
         baseValues["system.attributes.encumbrance.multipliers.overall"] = [new StringField(), -1];
         baseValues["system.traits.size"] = [new StringField(), CONST.ACTIVE_EFFECT_MODES.OVERRIDE];
+        if (game.system.id === "dnd5e" && ["character", "npc"].includes(actorType))
+            baseValues["flags.dae.sizeAdjustment"] = [new NumberField({ initial: 0, integer: true }), modes.ADD];
     }
     static modifySpecials(actorType, specials, characterSpec) {
         super.modifySpecials(actorType, specials, characterSpec);
@@ -1260,7 +1263,17 @@ function applyBaseActiveEffectsdnd5e() {
     traitsCI["system.traits.ci.all"] = ValidSpec.actorSpecs[this.type].allSpecsObj["system.traits.ci.all"];
     traitsCI["system.traits.ci.value"] = ValidSpec.actorSpecs[this.type].allSpecsObj["system.traits.ci.value"];
     applyDaeEffects.bind(this)({ specList: traitsCI, completedSpecs: {}, allowAllSpecs: false, wildeCardsInclude: [], wildCardsExclude: [], doStatusEffects: false });
-    applyDaeEffects.bind(this)({ specList: ValidSpec.actorSpecs[this.type].baseSpecsObj, completedSpecs: {}, allowAllSpecs: false, wildCardsInclude: wildcardEffects, wildCardsExclue: [], doStatusEffects: true });
+    // Resolve size before other base effects can reference @size.scale.
+    const baseSpecs = ValidSpec.actorSpecs[this.type].baseSpecsObj;
+    const sizeSpecs = {};
+    const adjustmentKey = "flags.dae.sizeAdjustment";
+    if (baseSpecs[adjustmentKey] && this.appliedEffects.some(effect => effect.changes.some(c => c.key === adjustmentKey))) {
+        sizeSpecs[adjustmentKey] = baseSpecs[adjustmentKey];
+        sizeSpecs["system.traits.size"] = baseSpecs["system.traits.size"];
+        applyDaeEffects.call(this, { specList: sizeSpecs, doStatusEffects: false });
+        applySizeAdjustment(this);
+    }
+    applyDaeEffects.call(this, { specList: baseSpecs, completedSpecs: sizeSpecs, wildCardsInclude: wildcardEffects });
 }
 const getTargetType = field => {
     //@ts-expect-error
@@ -1347,7 +1360,8 @@ function doItemApplyEffects(includeKeys, excludeKeys, overrides) {
 }
 function getRollData(wrapped, ...args) {
     // Can only have one getRollData wrapper so need call the parent one by hand
-    const data = addLevelRollData(this.type, DAESystem.getRollDataFunc().bind(this)(wrapped, ...args));
+    const rollData = DAESystem.getRollDataFunc().bind(this)(wrapped, ...args);
+    const data = addSizeRollData(this.type, addLevelRollData(this.type, rollData));
     if (!data.flags) {
         data.flags = { ...this.flags };
     }
@@ -1427,6 +1441,7 @@ function prepareData(wrapped) {
         }
         foundry.utils.setProperty(this, "flags.dae.onUpdateTarget", foundry.utils.getProperty(this._source, "flags.dae.onUpdateTarget"));
         restoreSourceStealthDisadvantage(this);
+        restoreSizeAdjustment(this);
         this.overrides = {};
         // Call the original prepare data - with foundry's apply effects replaced by dae's
         wrapped();

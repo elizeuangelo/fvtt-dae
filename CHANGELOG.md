@@ -1,5 +1,16 @@
+### 11.3.72
+* Added `@size.scale` for dnd5e characters and NPCs. It returns the actor's current size as a number (Tiny = 1, Small = 2, Medium = 3, Large = 4, Huge = 5, Gargantuan = 6).
+* Added `flags.dae.sizeAdjustment` to change size by whole categories. Use `ADD` with `+1` for Enlarge or `-1` for Reduce. Adjustments stack after any `system.traits.size` override and stop at Tiny or Gargantuan. The new size affects `@size.scale` and carrying capacity. Token dimensions stay unchanged.
+
+### 11.3.71
+* Added two dnd5e roll lookups. Both return the actor's level for characters. For NPCs, `@details.crOrLevel` returns CR and `@details.effectiveLevel` returns CR + 3. An NPC with CR 0 gets 0 and 3.
+* Fixed Active Effects targeting `system.attributes.ac.value` so DAE evaluates formulas before applying them to Armor Class.
+
 ### 11.3.70
-* Added DAE flags for Medium Armor Master: a numeric medium-armor Dexterity-cap bonus and a boolean option to ignore medium armor's Stealth disadvantage, including clearing stale armor-derived disadvantage between actor preparation passes.
+* Added two Active Effect flags for Medium Armor Master.
+  * Use `flags.dae.mediumArmorDexCapBonus` with `ADD` and `1` to raise the maximum Dexterity bonus to AC from equipped medium armor by 1.
+  * Use `flags.dae.ignoreMediumArmorStealthDisadvantage` with `OVERRIDE` and `1` to ignore Stealth disadvantage from medium armor. Other sources of disadvantage still apply.
+* Fixed a bug that could leave Stealth disadvantage active after the armor imposing it was unequipped.
 
 ### 11.3.69
 * Fix for condition immunity suppression incorrectly setting an Active Effect's `disabled` state. Condition immunity now temporarily sets `isSuppressed` without disabling the effect, and removing the immunity restores the effect as expected.

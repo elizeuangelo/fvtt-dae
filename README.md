@@ -63,6 +63,7 @@ DAE does add some features to core active effects, so if the following features 
 - Several short hand CUSTOM effects to simplify giving all damage immunities and so on.
 - DAE makes the actor flags available in actor.getRollData(), so you can dereference @flags. in expressions
 - For dnd5e characters and NPCs, `@details.crOrLevel` resolves to character level or NPC CR. `@details.effectiveLevel` resolves to character level or NPC CR + 3. NPC CR 0 remains 0 for `crOrLevel`. These values are available in actor roll data and update when level or CR changes.
+- For dnd5e characters and NPCs, `@size.scale` uses the actor's current size. Tiny = 1, Small = 2, Medium = 3, Large = 4, Huge = 5, and Gargantuan = 6. For example, `@size.scale - 3` gives 0 for Medium and +1 for Large.
 - [Create items tied to an ActiveEffect](##Creating-items-with-DAE), so when the ActiveEffect is deleted, the item disappears as well. Useful for transformations or conjured weapons.
 
 # Index
@@ -391,6 +392,7 @@ These fields accept 0 off, or 1 on.
 | `flags.dae.onUpdateTarget`            |   CUSTOM    | See below (special flags.dae)                                                    |
 | `flags.dae.onUpdateSource`            |   CUSTOM    | See below (special flags.dae)                                                    |
 | `flags.dae.mediumArmorDexCapBonus`     |     ADD     | Adds to the maximum Dexterity modifier of equipped medium armor (use `1` for Medium Armor Master). |
+| `flags.dae.sizeAdjustment` | ADD | Moves a dnd5e character or NPC by whole size categories. Use `+1` for Enlarge or `-1` for Reduce. Adjustments stack after any `system.traits.size` override and stop at Tiny or Gargantuan. This updates `@size.scale` and carrying capacity without resizing the token. |
 | `flags.dae.ignoreMediumArmorStealthDisadvantage` | OVERRIDE | Prevents equipped medium armor from imposing disadvantage on Stealth checks (use `1` to enable). |
 | `flags.dnd5e.DamageBonusMacro`        |             |                                                                                  |
 | `StatusEffect`                        |   CUSTOM    | Applies/removes default/CE/CUB status effects/conditions. **Strongly Preferred** |

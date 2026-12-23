@@ -413,6 +413,7 @@
       "flags.dnd5e.weaponCriticalThreshold": { "name": "", "description": "" },
       "flags.dae.ignoreMediumArmorStealthDisadvantage": { "name": "Ignore Medium Armor Stealth Disadvantage", "description": "Prevents equipped medium armor from imposing disadvantage on Stealth checks." },
       "flags.dae.mediumArmorDexCapBonus": { "name": "Medium Armor Dexterity Cap Bonus", "description": "Adds this value to the maximum Dexterity modifier allowed by equipped medium armor." },
+      "flags.dae.sizeAdjustment": { "name": "Size Adjustment", "description": "Add whole size categories (+1 to enlarge, -1 to reduce). Adjustments stack after a fixed size override and stop at Tiny or Gargantuan. Token dimensions stay unchanged." },
   
       
       "fieldCategories.MidiQOL": "MidiQOL",
